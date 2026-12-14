@@ -8,11 +8,16 @@ baseline intended for exploration, not a trained named-entity recognizer.
 from collections import Counter
 import re
 
-import jieba
+import networkx as nx
 import jieba.posseg as posseg
 from sklearn.cluster import KMeans
 from sklearn.decomposition import NMF
 from sklearn.feature_extraction.text import TfidfVectorizer
+
+
+def news_lead(text):
+    """Keep the same input budget for classifier training and prediction."""
+    return text[:500].lower()
 
 
 def build_tfidf(documents, max_features=12000):
