@@ -99,7 +99,40 @@ def extract_keywords(text, limit=8):
     return [word for word, _ in candidates.most_common(limit)]
 
 
-def summarize_extractive(text, sentence_count=3):
-    """Create a simple extractive preview from the first sentences."""
-    sentences = [part.strip() for part in re.split(r"(?<=[。！？!?])\s*", text) if part.strip()]
-    return "".join(sentences[:sentence_count])
+SUMMARY_METHODS = ("Lead-3", "TextRank", "位置加权 TextRank")
+
+
+def summary_spans(text, sentence_count=3, method="Lead-3", position_weight=0.5):
+    """Return ordered [start, end) offsets into the original document."""
+    if method not in SUMMARY_METHODS:
+        raise ValueError(f"未知摘要方法：{method}")
+    spans = []
+    for match in re.finditer(r'[^。！？!?\r\n]+[。！？!?]*[”’」』]*', text):
+        part = match.group().strip()
+        if part:
+            start = match.start() + len(match.group()) - len(match.group().lstrip())
+            spans.append((start, start + len(part)))
+    if sentence_count <= 0:
+        return []
+    if method == "Lead-3" or len(spans) <= sentence_count:
+        return spans[:sentence_count]
+
+    # Bound the sentence graph for unusually long input files.
+    spans = spans[:200]
+    vectors = TfidfVectorizer(analyzer="char", ngram_range=(1, 2)).fit_transform(
+        text[a:b] for a, b in spans)
+    matrix = (vectors @ vectors.T).tocsr()
+    matrix.setdiag(0)
+    matrix.eliminate_zeros()
+    scores = nx.pagerank(nx.from_scipy_sparse_array(matrix), alpha=0.85)
+    if method == "位置加权 TextRank":
+        peak = max(scores.values())
+        scores = {i: (1 - position_weight) * s / peak + position_weight / (i + 1)
+                  for i, s in scores.items()}
+    best = sorted(scores, key=scores.get, reverse=True)[:sentence_count]
+    return [spans[i] for i in sorted(best)]
+
+
+def summarize_extractive(text, sentence_count=3, method="Lead-3", position_weight=0.5):
+    spans = summary_spans(text, sentence_count, method, position_weight)
+    return "".join(text[a:b] for a, b in spans)
