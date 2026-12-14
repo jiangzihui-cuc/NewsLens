@@ -1,8 +1,11 @@
 # 分类、TF-IDF 与指标
 scikit-learn
+joblib
+pyarrow
 
 # 中文分词
 jieba
+setuptools<81
 
 # TextRank 句子图
 networkx
