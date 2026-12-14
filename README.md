@@ -1,17 +1,24 @@
 # 中文新闻文本分析系统
 
-本项目面向本地中文新闻批量阅读。桌面原型支持读取 TXT 文稿、关键词提取、Lead-3 摘要、K-means 文本聚类、NMF 话题发现、Jieba 词性标注实体候选提取、结果浏览和 JSON 导出。分类模型训练和摘要方法对比仍是后续工作。
+本项目面向本地中文新闻批量阅读。桌面原型支持读取 TXT 文稿、六类新闻分类、关键词提取、三种抽取式摘要、K-means 文本聚类、NMF 话题发现、Jieba 词性标注实体候选提取、结果浏览和 JSON 导出。
 
-## 开工顺序
+## 复现实验
 
-1. 按 [数据准备说明](data/README.md) 下载、核验并整理数据。
-2. 查阅 [实验记录模板](experiments/实验记录模板.md)，固定样本、预处理和评测口径，完成分类与摘要的比较后选择系统默认方法。
-3. 运行桌面原型并抽查实体、聚类和话题输出，再按 [系统测试模板](tests/系统测试模板.md) 记录真实测试情况。
+完成下方环境准备后，在仓库根目录运行：
+
+```powershell
+.\.venv\Scripts\python.exe scripts/validate_demo.py
+.\.venv\Scripts\python.exe scripts/download_data.py
+.\.venv\Scripts\python.exe -m scripts.train_classifier
+.\.venv\Scripts\python.exe -m scripts.evaluate_summary
+```
+
+下载脚本从 Hugging Face 获取并校验五个文件。原始数据与本地训练的 `outputs/classifier.joblib` 不纳入 Git。新克隆需先训练才能显示分类；缺少模型时分类字段为 `null`。摘要默认方法和位置权重读取 `experiments/summary.json`。详见[实验记录](experiments/实验记录.md)。
 
 ## 启动原型
 
 ```powershell
-python app.py
+.\.venv\Scripts\python.exe app.py
 ```
 
 选择 `data/demo/` 可分析准备好的新闻文本。分析后可按列表浏览关键词、摘要、K-means 聚类编号、NMF 话题编号与关键词、人物地点机构候选及原文，并导出 JSON。聚类编号和话题编号是模型标签，需查看对应关键词理解其含义。
