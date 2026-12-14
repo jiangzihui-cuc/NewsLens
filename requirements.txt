@@ -12,3 +12,5 @@ matplotlib
 
 # 中文 ROUGE 需配置自定义分词器
 rouge-score
+
+# K-means 与 NMF 话题发现已由 scikit-learn 提供
