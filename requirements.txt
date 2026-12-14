@@ -1,0 +1,14 @@
+# 分类、TF-IDF 与指标
+scikit-learn
+
+# 中文分词
+jieba
+
+# TextRank 句子图
+networkx
+
+# 类别分布与混淆矩阵
+matplotlib
+
+# 中文 ROUGE 需配置自定义分词器
+rouge-score
