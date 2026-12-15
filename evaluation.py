@@ -26,7 +26,7 @@ class Evaluation(BaseModel):
     weight: float = Field(default=0.75, ge=0, le=1)
     sentences: int = Field(default=3, ge=1, le=5)
     source: Literal["test", "demo", "selected"] = "test"
-    files: list[str] = Field(default_factory=list, max_length=600)
+    files: list[str] = Field(default_factory=list, max_length=1200)
 
 
 def demo_samples(options):

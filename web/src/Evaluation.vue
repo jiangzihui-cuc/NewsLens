@@ -8,7 +8,7 @@ type Score={accuracy:number;macro:number;matrix:number[][];rouge1:number;rouge2:
 type Report={size:number;labels?:string[];scores:Record<string,Score>;input:string;reference:string;files?:string[];truth:string[]}
 const source=ref('test')
 const filePage=ref(1)
-const sourceSize=computed(()=>source.value==='selected'?props.selected.length:source.value==='demo'?600:size.value)
+const sourceSize=computed(()=>source.value==='selected'?props.selected.length:source.value==='demo'?props.models.demoSize:size.value)
 const task=ref('classification'),methods=ref(['SVM','NB']),size=ref(120),seed=ref(42)
 const sentences=ref(3),weight=ref(props.models.weight),result=shallowRef<Report>()
 const busy=ref(false),error=ref(''),matrix=ref('SVM')
@@ -45,7 +45,7 @@ async function run(){
         <h3>{{cls?'CNews · 六类新闻分类':'CNewSum · 抽取式摘要'}} <small>带标注测试语料</small></h3>
         <template v-if="source==='test'">
           <p>{{cls?'使用真实栏目标签，按类别轮流抽样。两种模型共用前 500 字符的 TF-IDF 特征。':'使用带人工参考摘要的固定测试子集。所有算法共用相同样本、切句和摘要句数，按字符计算 ROUGE F1。'}}</p>
-          <small>可用 {{max.toLocaleString()}} 篇 · {{cls?'内置 600 篇也在此测试集中':'工作区的新闻没有人工参考摘要'}}</small>
+          <small>可用 {{max.toLocaleString()}} 篇 · {{cls?`内置 ${models.demoSize} 篇也在此测试集中`:'工作区的新闻没有人工参考摘要'}}</small>
         </template>
         <p v-else>使用内置新闻的真实栏目标签逐篇核对。当前 {{sourceSize}} 篇，Macro-F1 按实际出现的真实和预测类别计算，不代表完整测试集。自导入新闻没有标注，不能直接评估。</p>
       </section>
@@ -95,7 +95,7 @@ async function run(){
         <h4>评估数据来源</h4>
         <ElSelect v-model="source" :disabled="busy">
           <ElOption label="CNews 测试集 · 可抽样" value="test"/>
-          <ElOption label="全部内置新闻 · 600 篇" value="demo"/>
+          <ElOption :label="`全部内置新闻 · ${models.demoSize} 篇`" value="demo"/>
           <ElOption :label="`勾选的内置新闻 · ${selected.length} 篇`" value="selected" :disabled="!selected.length"/>
         </ElSelect>
         <small v-if="!selected.length">可在新闻管理勾选内置新闻后评估。</small>

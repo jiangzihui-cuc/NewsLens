@@ -55,7 +55,7 @@ class Article(BaseModel):
 
 
 class Batch(BaseModel):
-    articles: list[Article] = Field(min_length=1, max_length=1000)
+    articles: list[Article] = Field(min_length=1, max_length=1200)
     method: str = summary["selected"]
     count: int = Field(default=6, ge=2, le=20)
     tasks: set[str] = Field(default=DEFAULT_TASKS | {"Sentiment", "Tokens"}, min_length=1)
@@ -106,6 +106,7 @@ def demo():
 @app.get("/api/models")
 def models():
     return {"default": summary["selected"], "weight": summary["weight"],
+            "demoSize": sum(1 for _ in (ROOT / "data/demo").glob("*.txt")),
             "methods": SUMMARY_METHODS, "available": MODEL.exists()}
 
 

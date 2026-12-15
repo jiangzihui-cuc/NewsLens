@@ -140,7 +140,7 @@ async function importFiles(){
   const files=Array.from(picker.value!.files??[]).filter(f=>/\.txt$/i.test(f.name))
   picker.value!.value=''
   if(!files.length)return ElMessage.warning('该目录中没有 TXT 文件')
-  if(files.length>1000||files.reduce((n,f)=>n+f.size,0)>12_000_000)return ElMessage.warning('每次限 1000 篇、12 MB')
+  if(files.length>1200||files.reduce((n,f)=>n+f.size,0)>12_000_000)return ElMessage.warning('每次限 1200 篇、12 MB')
   await task(`读取 ${files.length} 篇新闻…`,async()=>{
     const input:Article[]=[]
     const decoder=new TextDecoder('utf-8',{fatal:true})

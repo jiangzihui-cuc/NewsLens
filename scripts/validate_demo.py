@@ -23,8 +23,8 @@ MANIFEST = os.path.join(ROOT, "data", "demo_manifest.csv")
 
 COLUMNS = ["FileName", "Category", "SourceSplit", "SourceLine", "SHA256"]
 CATEGORIES = ("科技", "财经", "体育", "教育", "娱乐", "时政")
-EXPECTED_FILES = 600
-PER_CATEGORY = 100
+PER_CATEGORY = 200
+EXPECTED_FILES = len(CATEGORIES) * PER_CATEGORY
 MIN_CJK = 150
 MIN_SENTENCE_ENDS = 3
 SENTENCE_ENDS = "。！？"
@@ -54,7 +54,7 @@ def main() -> int:
     expected_names = [f"news_{i:04d}.txt" for i in range(1, EXPECTED_FILES + 1)]
     actual_names = [row.get("FileName", "") for row in rows]
     if actual_names != expected_names:
-        errors.append("清单中的 FileName 未按 news_0001.txt 至 news_0600.txt 连续排列")
+        errors.append(f"清单中的 FileName 未按 news_0001.txt 至 {expected_names[-1]} 连续排列")
 
     extra = sorted(set(os.listdir(DEMO_DIR)) - set(actual_names))
     if extra:

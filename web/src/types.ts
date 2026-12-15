@@ -10,7 +10,7 @@ export interface Row {
 }
 export interface Batch {rows:Row[]; notices:string[]}
 export interface Models {
-  available:boolean;methods:string[];default:string;weight:number
+  available:boolean;methods:string[];default:string;weight:number;demoSize:number
 }
 export const tasks:Record<string,string>={Category:'新闻分类',Keywords:'关键词',Summary:'自动摘要',
   Entities:'实体候选',Sentiment:'情感估计',Tokens:'中文分词',Topic:'NMF 话题',Cluster:'K-means 聚类',Related:'相似新闻'}
