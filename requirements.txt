@@ -1,19 +1,5 @@
-# 分类、TF-IDF 与指标
-scikit-learn
-joblib
+# 本地网页、桌面端与算法依赖
+-r requirements-web.txt
+
+# 复现实验时读取 CNewSum 原始 Parquet 文件
 pyarrow
-
-# 中文分词
-jieba
-setuptools<81
-
-# TextRank 句子图
-networkx
-
-# 类别分布与混淆矩阵
-matplotlib
-
-# 中文 ROUGE 需配置自定义分词器
-rouge-score
-
-# K-means 与 NMF 话题发现已由 scikit-learn 提供

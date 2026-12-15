@@ -1,0 +1,10 @@
+scikit-learn==1.9.1
+numpy==2.4.6
+scipy==1.17.1
+joblib==1.6.0
+jieba==0.42.1
+setuptools<81
+networkx==3.6.1
+fastapi==0.168.0
+uvicorn==0.56.0
+rouge-score==0.1.2

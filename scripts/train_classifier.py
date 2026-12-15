@@ -82,6 +82,10 @@ def main():
 
     winner = max(models, key=lambda name: result[name]["best"]["val_macro_f1"])
     result["selected"] = winner
+    Path("outputs").mkdir(exist_ok=True)
+    # Keep one shared vectorizer and both estimators for interactive evaluation.
+    joblib.dump((tfidf, models, LABELS, [t[:500] for t in test], y_test),
+                "outputs/eval_classification.joblib", compress=3)
     x_test = tfidf.transform(test)
     for name, model in models.items():
         start = perf_counter()
@@ -94,7 +98,6 @@ def main():
                     for n, y, p in zip(lines, y_test, pred) if y != p][:10],
         )
         print(name, result[name]["report"]["macro avg"])
-    Path("outputs").mkdir(exist_ok=True)
     joblib.dump(Pipeline([("tfidf", tfidf), ("classifier", models[winner])]),
                 "outputs/classifier.joblib", compress=3)
     Path("experiments/classification.json").write_text(

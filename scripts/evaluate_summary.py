@@ -2,18 +2,10 @@
 import json
 from pathlib import Path
 import random
-from statistics import mean
-from time import perf_counter
 
 import pyarrow.parquet as pq
-from rouge_score.rouge_scorer import RougeScorer
-
-from news_analyzer import SUMMARY_METHODS, summarize_extractive
-
-
-class Characters:
-    def tokenize(self, text):
-        return [char for char in text.lower() if char.isalnum()]
+from evaluation import score_summaries as evaluate
+from news_analyzer import SUMMARY_METHODS
 
 
 def sample(split, size, seen):
@@ -28,16 +20,6 @@ def sample(split, size, seen):
     return random.Random(42).sample(rows, size)
 
 
-def evaluate(rows, method, weight):
-    scorer = RougeScorer(["rouge1", "rouge2", "rougeL"], tokenizer=Characters())
-    start = perf_counter()
-    predictions = [summarize_extractive(row["article"], 3, method, weight) for row in rows]
-    elapsed = perf_counter() - start
-    scores = [scorer.score(row["summary"], pred) for row, pred in zip(rows, predictions)]
-    return {**{k: mean(s[k].fmeasure for s in scores) for k in scores[0]},
-            "seconds": elapsed, "example": predictions[0]}
-
-
 def main():
     seen = set()
     dev = sample("dev", 200, seen)
@@ -47,6 +29,7 @@ def main():
     validation[SUMMARY_METHODS[2]] = trials[weight]
     winner = max(validation, key=lambda m: validation[m]["rougeL"])
     test = sample("test", 1000, seen)
+    save_samples(test)
     results = {m: evaluate(test, m, weight) for m in SUMMARY_METHODS}
     report = {"selected": winner, "weight": weight, "trials": trials,
               "dev": validation, "test": results, "example_reference": test[0]["summary"],
@@ -54,6 +37,13 @@ def main():
     Path("experiments/summary.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(winner, weight, {k: v["rougeL"] for k, v in results.items()})
+
+
+def save_samples(test):
+    Path("outputs").mkdir(exist_ok=True)
+    Path("outputs/eval_summary.json").write_text(json.dumps([
+        {k: row[k] for k in ("id", "article", "summary")} for row in test
+    ], ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

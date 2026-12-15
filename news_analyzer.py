@@ -6,6 +6,7 @@ baseline intended for exploration, not a trained named-entity recognizer.
 """
 
 from collections import Counter
+from functools import lru_cache
 import re
 
 import networkx as nx
@@ -29,20 +30,24 @@ def build_tfidf(documents, max_features=12000):
     vectorizer = TfidfVectorizer(
         analyzer="char",
         ngram_range=(2, 4),
-        min_df=2,
+        min_df=1 if len(documents) < 20 else 2,
         max_features=max_features,
         sublinear_tf=True,
     )
-    matrix = vectorizer.fit_transform(documents)
+    try:
+        matrix = vectorizer.fit_transform(documents)
+    except ValueError:
+        vectorizer.set_params(min_df=1, ngram_range=(1, 2))
+        matrix = vectorizer.fit_transform(documents)
     return vectorizer, matrix
 
 
-def cluster_news(documents, cluster_count=6, random_state=42):
+def cluster_news(documents, cluster_count=6, random_state=42, features=None):
     """Cluster documents and return labels and top terms for each cluster."""
     if len(documents) < 2:
         raise ValueError("至少需要两篇非空新闻才能进行聚类。")
     actual_count = min(max(2, cluster_count), len(documents))
-    vectorizer, matrix = build_tfidf(documents)
+    vectorizer, matrix = features or build_tfidf(documents)
     model = KMeans(n_clusters=actual_count, random_state=random_state, n_init=10)
     labels = model.fit_predict(matrix)
     terms = vectorizer.get_feature_names_out()
@@ -53,12 +58,13 @@ def cluster_news(documents, cluster_count=6, random_state=42):
     return labels.tolist(), summaries
 
 
-def discover_topics(documents, topic_count=6, random_state=42):
+def discover_topics(documents, topic_count=6, random_state=42, features=None):
     """Fit an NMF topic model and return dominant topics and topic keywords."""
     if len(documents) < 2:
         raise ValueError("至少需要两篇非空新闻才能发现话题。")
     actual_count = min(max(2, topic_count), len(documents))
-    vectorizer, matrix = build_tfidf(documents)
+    vectorizer, matrix = features or build_tfidf(documents)
+    actual_count = min(actual_count, matrix.shape[1])
     model = NMF(n_components=actual_count, init="nndsvda", random_state=random_state,
                 max_iter=300)
     weights = model.fit_transform(matrix)
@@ -71,17 +77,32 @@ def discover_topics(documents, topic_count=6, random_state=42):
     return labels, topic_terms
 
 
+STOP_TERMS = set("记者 报道 编辑 时候 消息 事情 问题 时间 方面 部分 情况 目前 昨天 今天 今年 去年 工作 这里 过程 大家 个人 可能 表示 认为 相关 现在 来源 采访 新浪 搜狐 网站 进行 参加 人员 结果 原因 东西 地方 关系 朋友 感觉 人们 方式 现场 中国 国内 人士 世界".split())
+
+
+@lru_cache(maxsize=256)
+def word_features(text):
+    """Keep compact counts only, so keyword and entity extraction share one POS pass."""
+    nouns, entities = Counter(), Counter()
+    names = {"nr": "人物", "nrfg": "人物", "nrt": "人物", "ns": "地点", "nt": "机构"}
+    for raw, tag in posseg.cut(text):
+        token = raw.strip()
+        if len(token) < 2 or token in STOP_TERMS or token.isdigit():
+            continue
+        if tag.startswith("n") or tag in ("eng", "vn"):
+            nouns[token] += 1
+        if tag in names and re.fullmatch(r"[\u3400-\u9fff·A-Za-z]+", token):
+            entities[(names[tag], token)] += 1
+    return nouns, entities
+
+
 def extract_entities(text, limit=20):
     """Extract person, location, and organization candidates with Jieba POS.
 
     Jieba tags include nr (person), ns (place), and nt (organization). The
     result preserves tag labels and occurrence counts for transparent review.
     """
-    type_names = {"nr": "人物", "ns": "地点", "nt": "机构"}
-    found = Counter()
-    for token, tag in posseg.cut(text):
-        if tag in type_names and len(token.strip()) > 1:
-            found[(type_names[tag], token.strip())] += 1
+    _, found = word_features(text)
     return [
         {"type": entity_type, "text": entity, "count": count}
         for (entity_type, entity), count in found.most_common(limit)
@@ -90,12 +111,7 @@ def extract_entities(text, limit=20):
 
 def extract_keywords(text, limit=8):
     """Return frequent Jieba nouns and proper nouns as document keywords."""
-    candidates = Counter()
-    for token, tag in posseg.cut(text):
-        token = token.strip()
-        if len(token) > 1 and (tag.startswith("n") or tag in {"eng", "vn"}):
-            if not re.fullmatch(r"\d+", token):
-                candidates[token] += 1
+    candidates, _ = word_features(text)
     return [word for word, _ in candidates.most_common(limit)]
 
 
