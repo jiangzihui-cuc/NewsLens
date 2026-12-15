@@ -7,7 +7,12 @@ import {LayoutDashboard,Newspaper,FileSearch,ChartNetwork,FlaskConical,Download,
 import Dashboard from './Dashboard.vue'
 import Evaluation from './Evaluation.vue'
 import Result from './Result.vue'
-import {tasks,request,type Row,type Article,type Models,type Batch} from './types'
+import {tasks,request,lengthBand,lengthBands,type Row,type Article,type Models,type Batch} from './types'
+import {Sparkles,ArrowUpRight} from 'lucide-vue-next'
+import LensArt from './LensArt.vue'
+import {useMotion} from './motion'
+
+const {motion,systemReduced,toggle:toggleMotion}=useMotion()
 
 const nav=[
   {title:'数据总览',icon:LayoutDashboard,sub:'查看当前语料规模与最近一次批量分析'},
@@ -22,16 +27,21 @@ const rows=shallowRef<Row[]>([]),topicRows=shallowRef<Row[]>([]),notices=ref<str
 const byName=computed(()=>new Map(rows.value.map(r=>[r.FileName,r])))
 const chosen=ref(new Set<string>()),scope=ref('first'),limit=ref(10)
 const entity=ref('')
+const lengthFilter=ref(''),longestFirst=ref(false)
 const query=ref(''),category=ref(''),feeling=ref(''),word=ref(''),status=ref(''),current=ref(1)
 const categories=computed(()=>[...new Set(rows.value.flatMap(r=>r.Category?[r.Category]:[]))])
-const filtered=computed(()=>articles.value.filter(a=>{
+const filtered=computed(()=>{
+  const matches=articles.value.filter(a=>{
   const r=byName.value.get(a.name)
   return (!query.value||a.text.includes(query.value)||a.name.includes(query.value))&&
+    (!lengthFilter.value||(!!r&&lengthBands[lengthBand(a.text.length)]===lengthFilter.value))&&
     (!entity.value||r?.Entities?.some(e=>e.text===entity.value))&&
     (!category.value||category.value===r?.Category)&&(!feeling.value||feeling.value===r?.Sentiment?.label)&&
     (!word.value||r?.Keywords?.includes(word.value))&&
     (!status.value||(status.value==='已勾选'?chosen.value.has(a.name):status.value==='已分析'?!!r:!r))
-}))
+  })
+  return longestFirst.value?matches.sort((a,b)=>b.text.length-a.text.length):matches
+})
 const visible=computed(()=>filtered.value.slice((current.value-1)*10,current.value*10))
 const selected=computed(()=>articles.value.filter(a=>chosen.value.has(a.name)))
 const builtIn=ref(true),evaluation=ref<InstanceType<typeof Evaluation>>()
@@ -65,11 +75,24 @@ const groups=computed(()=>{
   })
 })
 const overview=computed(()=>[
-  {label:'语料总数',n:articles.value.length,icon:Files,unit:'篇'},
-  {label:'已勾选',n:chosen.value.size,icon:ListChecks,unit:'篇'},
-  {label:'批量分析完成',n:rows.value.length,icon:BookOpen,unit:'篇'},
-  {label:'平均篇幅',n:Math.round(articles.value.reduce((n,a)=>n+a.text.length,0)/(articles.value.length||1)),icon:TextQuote,unit:'字符'}
+  {label:'语料总数',n:articles.value.length,icon:Files,unit:'篇',hint:'浏览全部新闻',action:'all'},
+  {label:'已勾选',n:chosen.value.size,icon:ListChecks,unit:'篇',hint:chosen.value.size?'查看勾选新闻':'去挑选新闻',action:'selected'},
+  {label:'待分析',n:articles.value.length-rows.value.length,icon:BookOpen,unit:'篇',hint:'查看待分析新闻',action:'pending'},
+  {label:'平均篇幅',n:Math.round(articles.value.reduce((n,a)=>n+a.text.length,0)/(articles.value.length||1)),icon:TextQuote,unit:'字符',hint:'按篇幅从长到短浏览',action:'length'}
 ])
+const presets=computed(()=>[10,100].filter(n=>n<articles.value.length))
+function browse(action:string){
+  clear()
+  if(action==='selected'&&chosen.value.size)status.value='已勾选'
+  if(action==='pending')status.value='待分析'
+  longestFirst.value=action==='length'
+  go(1)
+}
+watch(page,()=>{
+  if(motion.value)document.querySelector('.workspace')?.animate(
+    [{opacity:.45,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:260,easing:'ease-out'})
+},{flush:'post'})
 const grouped=computed(()=>page.value===3||options.value.some(k=>['Topic','Cluster'].includes(k)))
 const disabled=computed(()=>page.value===2?!text.value.trim()||!singleFeatures.value.length:
   !batch.value.length||(page.value!==3&&!features.value.length)||
@@ -79,7 +102,8 @@ watch([query,category,feeling,status,word],()=>{current.value=1})
 watch(filtered,()=>{current.value=Math.min(current.value,Math.max(1,Math.ceil(filtered.value.length/10)))})
 watch([text,singleMethod,singleFeatures],()=>{single.value=undefined})
 function clear(){
-  query.value=category.value=feeling.value=status.value=word.value=entity.value=''
+  query.value=category.value=feeling.value=status.value=word.value=entity.value=lengthFilter.value=''
+  longestFirst.value=false
   current.value=1
 }
 function go(i:number){page.value=i;window.scrollTo(0,0)}
@@ -89,6 +113,7 @@ function filter(key:string,value:string){
   if(key==='feeling')feeling.value=value
   if(key==='word')word.value=value
   if(key==='entity')entity.value=value
+  if(key==='length')lengthFilter.value=value
   go(1)
 }
 function toggle(list:Article[],checked:boolean){
@@ -198,13 +223,16 @@ function download(items:Row[],lines=false){
   <aside>
     <div class="brand"><i><ScanText :size="25"/></i><b>闻析 <span>NewsLens</span></b></div>
     <small class="navlabel">工作空间</small>
-    <nav><button v-for="(link,i) in nav" :key="i" :class="{active:page===i}" @click="go(i)">
+    <nav><button v-for="(link,i) in nav" :key="i" :class="{active:page===i}" :aria-current="page===i?'page':undefined" @click="go(i)">
       <component :is="link.icon" :size="19"/>{{link.title}}
     </button></nav>
     <div class="local"><ShieldCheck :size="20"/><div>本地运行<small>数据仅在本机处理</small></div></div>
   </aside>
   <main>
     <header><span>中文新闻文本分析系统</span><ChevronRight :size="15"/>{{nav[page].title}}
+      <button class="motion-switch" :aria-pressed="motion" :disabled="systemReduced" @click="toggleMotion"
+        :title="systemReduced?'系统已启用减少动态效果':'切换跟随光效、点击波纹和转场'">
+        <Sparkles :size="15"/>动效{{motion?'开':'关'}}</button>
       <button class="link" @click="demo"><RefreshCw :size="15"/>恢复内置数据</button>
     </header>
     <div class="workspace">
@@ -226,13 +254,24 @@ function download(items:Row[],lines=false){
         <div class="stack">
           <template v-if="page===0">
             <template v-if="!rows.length">
-              <div class="metrics"><section v-for="card in overview" :key="card.label">
+              <div class="metrics"><section v-for="card in overview" :key="card.label" class="metric-link">
                 <div><small>{{card.label}}</small><strong>{{card.n.toLocaleString()}}</strong> {{card.unit}}</div>
                 <i><component :is="card.icon" :size="22"/></i>
+                <button :aria-label="card.hint" :title="card.hint" @click="browse(card.action)"><ArrowUpRight :size="16"/></button>
               </section></div>
-              <section class="welcome"><ScanText :size="36"/><h2>从一组新闻开始</h2>
-                <p>当前范围包含 {{batch.length}} 篇新闻。可调整篇数、勾选分析项目，或到新闻管理逐篇挑选。</p>
-                <button class="link" @click="clear();go(1)">挑选新闻 <ArrowRight :size="16"/></button>
+              <section class="welcome launch">
+                <LensArt/>
+                <div class="intro">
+                  <small><ScanText :size="18"/> 批量分析</small>
+                  <h2>从一组新闻开始</h2>
+                  <p aria-live="polite">已选定 <b>{{batch.length.toLocaleString()}}</b> 篇。选择范围后，点击「开始分析」。</p>
+                  <div class="ranges" role="group" aria-label="快速选择语料范围">
+                    <button class="preset" v-for="n in presets" :key="n" :aria-pressed="scope==='first'&&limit===n"
+                      @click="limit=n;scope='first'">前 {{n}} 篇</button>
+                    <button class="preset" :aria-pressed="scope==='all'" @click="scope='all'">全部新闻</button>
+                    <button class="link" @click="browse('all')">挑选新闻 <ArrowRight :size="16"/></button>
+                  </div>
+                </div>
               </section>
               <section><h3>快捷入口</h3>
                 <button v-for="i in [2,3,4]" :key="i" class="shortcut" @click="go(i)">
@@ -255,6 +294,10 @@ function download(items:Row[],lines=false){
               <ElSelect v-if="categories.length" v-model="category" placeholder="全部类别" clearable><ElOption v-for="c in categories" :key="c" :value="c"/></ElSelect>
               <ElSelect v-if="rows[0]?.Sentiment" v-model="feeling" placeholder="全部情感" clearable><ElOption v-for="c in ['正面','中性','负面']" :key="c" :value="c"/></ElSelect>
               <button class="link" @click="clear">重置筛选</button>
+              <button v-if="rows.length" class="link" @click="go(0)">返回分析图表</button>
+            </div>
+            <div class="tags" v-if="lengthFilter||longestFirst">
+              <button @click="lengthFilter='';longestFirst=false;current=1">{{lengthFilter?`篇幅：${lengthFilter} 字符`:'篇幅从长到短'}} ×</button>
             </div>
             <div class="strip"><small>{{entity?`实体：${entity} · `:''}}{{word?`关键词：${word} · `:''}}已勾选 {{chosen.size}} 篇</small>
               <button class="link" @click="toggle(filtered,true)">勾选筛选结果 ({{filtered.length}})</button>

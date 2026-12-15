@@ -3,7 +3,7 @@
   color:#202b45;background:#f4f6fb;font-size:14px;
   --el-color-primary:#5265e9;--el-color-primary-light-3:#7283f2;
   --el-border-radius-base:8px;--el-component-size:36px;
-  --border:1px solid #e9edf5;--rail:212px;
+  --border:1px solid #e1e7f3;--rail:212px;
 }
 *{box-sizing:border-box}
 button{font:inherit;cursor:pointer;color:inherit;background:none;border:none;padding:0}
@@ -27,7 +27,7 @@ header{height:62px;padding:0 30px;background:white;border-bottom:var(--border);f
 header span,header svg{color:#74829a}
 .link{color:#5265e9;gap:6px;white-space:nowrap;font-size:14px;font-weight:500}
 .link:hover{text-decoration:underline}
-header .link{margin-left:auto;color:#53617a;font-size:13px}
+header .link{color:#53617a;font-size:13px}
 .workspace{max-width:1650px;padding:24px 28px 40px;margin:auto}
 .heading,h3{justify-content:space-between}
 .heading{margin-bottom:22px;flex-wrap:wrap}
@@ -115,9 +115,9 @@ td small{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-ov
 .workgrid{display:grid;grid-template-columns:minmax(0,1fr) 308px;align-items:start;gap:20px}
 .stack{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .stack .metrics{margin:0;gap:12px}
-.stack .metrics section{padding:17px 15px}
+.stack .metrics section{padding:19px 15px}
 .stack .metrics small{font-size:13px}
-.stack .metrics strong{font-size:25px}
+.stack .metrics strong{font-size:clamp(23px,1.85vw,30px);letter-spacing:-.7px}
 .stack .metrics i{width:36px;height:36px;border-radius:11px}
 .stack .charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
 .config{position:sticky;top:14px;padding:21px}

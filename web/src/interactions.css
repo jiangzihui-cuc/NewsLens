@@ -1,0 +1,144 @@
+/* NewsLens workspace surfaces */
+:root{
+  --ink:#1d294b;--accent:#4759df;--ease:cubic-bezier(.22,.75,.22,1);
+  --el-color-primary:#495ee6;
+  color:var(--ink);background:#f4f6fc;
+}
+body{margin:0}
+main{min-height:100vh;background:radial-gradient(ellipse at 16% 0%,#e2e9ff99,transparent 45%),radial-gradient(ellipse at 98% 40%,#e9e1ff55,transparent 50%)}
+header{background:#ffffffcf;gap:12px;color:#394975;font-weight:500}
+.motion-switch{display:flex;align-items:center;gap:5px;margin-left:auto;border:1px solid #dfe4f2;padding:6px 10px;border-radius:18px;color:#627087;white-space:nowrap}
+.motion-switch[aria-pressed=true]{color:#4c58cf;border-color:#dcdffe;background:#f2f2ff}
+.motion-switch svg{color:inherit}
+aside{background:linear-gradient(175deg,#fff 64%,#f4f6ff);box-shadow:5px 0 32px #24377704}
+.brand{height:80px;border-bottom:var(--border);color:#1f3059}
+.brand i{background:linear-gradient(140deg,#3e83ff,#5b57e0 70%,#9059e5);box-shadow:0 5px 12px #4551c63d,inset 0 1px 2px #ffffff66}
+.brand span{letter-spacing:-.7px}
+.local{border:var(--border);border-radius:12px;padding:14px 12px;background:#ffffffb3;left:14px;right:14px;gap:8px;color:#43506c}
+.local small{line-height:1.5;color:#66748e}
+.local svg{flex-shrink:0}
+nav button.active{background:linear-gradient(108deg,#465ee4,#6c60eb);box-shadow:0 5px 13px #5261c830;color:white}
+nav button:not(.active):hover{background:#f1f3ff;color:#4255cf}
+.navlabel{color:#7786a2}
+.heading h1{font-size:26px;font-weight:700;color:#172546}
+.heading small,section small{color:#687997}
+.actions>small{background:#ffffffb3;border:var(--border);padding:6px 11px;border-radius:8px;font-variant-numeric:tabular-nums}
+section{border-radius:16px;box-shadow:0 4px 12px #1e356305,0 10px 32px #21397104}
+h3{color:#223157}
+.config h3::before,.charts h3::before{content:"";display:inline-block;height:16px;width:4px;border-radius:8px;background:linear-gradient(#5480ff,#8b57e4)}
+.config h3,.charts h3{justify-content:flex-start}
+.charts h3 small{margin-left:auto}
+.config h4{color:#344466}
+.config .el-checkbox{border-radius:6px;padding:0 4px}
+.config .el-checkbox:hover{background:#f2f5ff}
+.config .el-checkbox.is-checked .el-checkbox__label{color:#3449b8}
+.config .el-select__wrapper,.config .el-input__wrapper{background:#fafbff}
+.config p{background:linear-gradient(110deg,#eef3ff,#f6f3ff);border:1px solid #e5e8fa;text-align:center}
+.config p b{font-size:17px;padding:0 3px;font-variant-numeric:tabular-nums}
+.el-button--primary{background:linear-gradient(115deg,#4068ed,#6753de);border-color:transparent;color:white;box-shadow:0 5px 13px #4656cf35}
+.config>.el-button{height:44px;font-size:15px;letter-spacing:.4px;border-radius:10px}
+.el-button--primary:not(:disabled):hover{background:linear-gradient(115deg,#335be9,#6142db);box-shadow:0 7px 18px #4656cf45}
+.metrics section{--tint:#546bea;position:relative;isolation:isolate;background:linear-gradient(125deg,#fff 56%,color-mix(in srgb,var(--tint) 7%,white))}
+.metrics section:nth-child(2){--tint:#9057e6}
+.metrics section:nth-child(3){--tint:#0cb09f}
+.metrics section:nth-child(4){--tint:#ed9340}
+.metrics small{color:#5e6d8a}
+.metrics strong{font-variant-numeric:tabular-nums}
+.metrics i{box-shadow:0 3px 8px #273d9010}
+.metric-link button{position:absolute;inset:0;width:100%;border-radius:inherit}
+.metric-link button svg{position:absolute;right:9px;top:8px;color:var(--tint);opacity:0}
+.metric-link:is(:hover,:focus-within) button svg{opacity:1}
+.metric-link:is(:hover,:focus-within){border-color:color-mix(in srgb,var(--tint) 37%,white)}
+.metric-link:hover strong{color:var(--tint)}
+.shortcut{padding:15px 10px;gap:12px;border-top:0;border-radius:11px}
+.shortcut:hover{background:#f5f7ff}
+.shortcut>svg:first-child{padding:9px;box-sizing:content-box;color:#4e65eb;background:#edf1ff;border-radius:12px;flex-shrink:0}
+.shortcut:nth-of-type(2)>svg:first-child{color:#0c998e;background:#e2f8f5}
+.shortcut:nth-of-type(3)>svg:first-child{color:#8459d9;background:#f2edff}
+.shortcut>svg:last-child{color:#8998b9;width:18px}
+.shortcut b{white-space:nowrap}
+.stack .scroll td:first-child{border-left:3px solid transparent}
+.scroll tbody tr:has(.link):hover td:first-child{border-left-color:#7a85f2}
+.scroll tbody tr:has(.is-checked){background:#f2f5ff}
+.scroll tbody tr:has(.link):hover{background:#edf2ff}
+.scroll{border-radius:10px}
+.strip{border-radius:12px}
+.track{overflow:hidden}
+.feelings button{padding:8px 6px;border-radius:8px}
+.feelings button:hover{color:var(--accent);background:#f3f6ff}
+.busy{background:#f4f6ffdf;backdrop-filter:blur(6px)}
+.busy progress{height:12px}
+
+/* Interactive lead story */
+.launch{isolation:isolate;display:flex;align-items:center;padding:32px;min-height:238px;border:0;color:white;
+  background:radial-gradient(ellipse at 88% 10%,#9b91ff88,transparent 55%),linear-gradient(114deg,#314cb9,#505de2 51%,#7356da);
+  box-shadow:0 10px 24px #4145b41c,inset 0 1px 1px #ffffff55}
+.launch::after{inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;z-index:-2;
+  background-image:radial-gradient(#eff3ff46 .9px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(100deg,transparent 8%,black)}
+.launch .intro{width:62%;position:relative}
+.launch small{display:flex;align-items:center;gap:8px;color:#e2e9ff;letter-spacing:1px;font-size:13px}
+.launch h2{font-size:clamp(23px,2vw,30px);margin:15px 0 6px;color:#fff;letter-spacing:.4px}
+.launch p{color:#edf0ff;max-width:none;line-height:1.75;margin-bottom:19px}
+.launch p b{color:white;font-variant-numeric:tabular-nums}
+.lens-art{position:absolute;right:1%;width:39%;max-width:370px;max-height:100%;pointer-events:none;z-index:-1;filter:drop-shadow(0 9px 10px #19258035)}
+.ranges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.preset{border-radius:8px;border:1px solid #ffffff57;background:#ffffff12;font-size:13px;color:white;padding:8px 12px;white-space:nowrap}
+.preset:hover{background:#ffffff2e}
+.preset[aria-pressed=true]{background:white;color:#3d50c9;font-weight:600;box-shadow:0 3px 12px #27317736}
+.launch .link{color:#fff;font-size:13px;padding:8px 4px}
+:is(button,summary):focus-visible{outline:3px solid #819aff;outline-offset:3px}
+.launch button:focus-visible,nav .active:focus-visible{outline-color:#a7efff;outline-offset:-3px}
+
+/* Only local elements react to movement; no global cursor replacement. */
+.motion :is(nav button,.metrics section,.shortcut,.charts section,.config,.el-button,.preset,.feelings button,.excerpt,.motion-switch){
+  transition:transform .24s var(--ease),box-shadow .24s,border-color .2s,background-color .2s,color .2s}
+.motion :is(nav button,.shortcut,.el-button,.preset){position:relative;overflow:hidden}
+.motion .metric-link button{overflow:hidden}
+.click-ink{position:absolute;pointer-events:none;background:currentColor;border-radius:50%;z-index:3}
+.motion :is(nav svg,.shortcut svg,.launch .link svg,.metric-link button svg,.metrics i){transition:transform .25s var(--ease),opacity .2s}
+.motion :is(.shortcut:hover svg:last-child,.launch .link:hover svg){transform:translateX(4px)}
+.motion nav button:hover svg{transform:translateY(-1px) scale(1.12)}
+.motion :is(.el-button:not(:disabled),.preset,.motion-switch):hover{transform:translateY(-2px)}
+.motion :is(nav button,.el-button,.preset,.shortcut,.metric-link):active{transform:scale(.98)}
+.motion :is(.config,.charts section,.shortcut){isolation:isolate}
+.motion .charts section{position:relative}
+.motion :is(.metrics section,.welcome,.shortcut,.charts section,.config)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;
+  background:radial-gradient(230px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--tint,#516af5) 10%,transparent),transparent 100%);
+  transition:opacity .25s}
+.motion .welcome::before{background:radial-gradient(250px circle at var(--mx,50%) var(--my,50%),#c9edff36,transparent)}
+.motion :is(.metrics section,.welcome,.shortcut,.charts section,.config).tracking::before{opacity:1}
+.motion .metrics .tracking{
+  transform:perspective(650px) translateY(-4px) rotateX(calc(var(--dy)*-8deg)) rotateY(calc(var(--dx)*8deg));
+  box-shadow:0 12px 26px #384d9d1c}
+.motion .metrics .tracking i{transform:translate(calc(var(--dx)*5px),calc(var(--dy)*5px)) scale(1.04)}
+.motion .charts .tracking,.motion .config.tracking{border-color:#c8d1f7;box-shadow:0 8px 22px #2437770d}
+.motion .lens-art{animation:drift 6s ease-in-out infinite}
+.motion .lens-art g{transition:transform .45s var(--ease)}
+.motion .tracking .papers{transform:translate(calc(var(--dx)*-12px),calc(var(--dy)*-10px))}
+.motion .tracking .lens{transform:translate(calc(var(--dx)*46px),calc(var(--dy)*40px))}
+.motion .tracking .orbits{transform:translate(calc(var(--dx)*18px),calc(var(--dy)*12px))}
+.motion .track b{transform-origin:left;animation:fill-track .6s var(--ease)}
+.motion .stack>.metrics,.motion .stack>.launch,.motion .stack>.charts,.motion .launch+section,.motion .busy{animation:arrive .4s var(--ease) backwards}
+.motion .stack>.launch{animation-delay:60ms}
+.motion .launch+section{animation-delay:120ms}
+@keyframes drift{50%{translate:0 -5px}}
+@keyframes fill-track{from{transform:scaleX(0)}}
+@keyframes arrive{from{opacity:0;translate:0 9px}}
+html:not(.motion) .busy svg{animation:none}
+@media(max-width:1250px){
+  .launch{padding:24px}.launch .intro{width:65%}.lens-art{width:35%}
+}
+@media(max-width:1160px){
+  .local{left:8px;right:8px;padding:12px 8px;gap:5px}.local small{font-size:11px}
+}
+@media(max-width:760px){
+  .launch .intro{width:100%}.launch{padding:22px;min-height:auto}.lens-art{width:120px;right:4px;top:0;opacity:.6}
+  .launch h2{max-width:75%}.shortcut small{display:none}.shortcut{padding:10px 0}
+  .stack .metrics section{padding:14px}.metric-link button svg{opacity:.65}
+  .motion-switch{padding:5px 8px;font-size:12px}.motion-switch svg{display:none}
+  header{gap:8px}.heading h1{font-size:22px}.charts h3{flex-wrap:wrap}
+}
+@media(max-width:430px){
+  .lens-art{width:86px;opacity:.4}.launch h2{font-size:20px}.preset{padding:7px 8px}
+}

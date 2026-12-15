@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {Files,Layers3,Tags,TextQuote} from 'lucide-vue-next'
 import Chart from './Chart.vue'
-import type {Row} from './types'
+import {lengthBands,lengthBand,type Row} from './types'
 const props=defineProps<{rows:Row[]}>()
 const emit=defineEmits<{filter:[key:string,value:string]}>()
 const palette=['#5269ed','#25bdaf','#9170ef','#ffac57','#4aa5fc','#f47795','#80c46e']
@@ -29,10 +29,10 @@ const categoryChart=computed(()=>({
 }))
 const axis={axisLine:{show:false},axisTick:{show:false},axisLabel:{color:'#75839b'}}
 const lengths=computed(()=>{
-  const bins=[0,0,0,0,0,0]
-  props.rows.forEach(r=>bins[Math.min(5,Math.floor(r.Document.length/500))]++)
-  return {grid:{top:26,right:18,left:38,bottom:34},
-    xAxis:{...axis,type:'category',data:['<500','500–999','1k–1.5k','1.5k–2k','2k–2.5k','≥2.5k']},
+  const bins=lengthBands.map(()=>0)
+  props.rows.forEach(r=>bins[lengthBand(r.Document.length)]++)
+  return {grid:{top:26,right:18,left:38,bottom:52},
+    xAxis:{...axis,type:'category',data:lengthBands,axisLabel:{...axis.axisLabel,rotate:26,interval:0,fontSize:11}},
     yAxis:{...axis,type:'value',minInterval:1,splitLine:{lineStyle:{color:'#eaeef6',type:'dashed'}}},
     series:[{name:'篇数',type:'bar',data:bins,barMaxWidth:36,label:{show:true,position:'top',color:'#566682'},
       itemStyle:{borderRadius:[6,6,0,0],color:{type:'linear',x:0,y:0,x2:0,y2:1,
@@ -65,7 +65,7 @@ const network=computed(()=>{
     </section>
   </div>
   <div class="charts">
-    <section><h3>新闻篇幅分布 <small>按正文字符数</small></h3><Chart :option="lengths"/></section>
+    <section><h3>新闻篇幅分布 <small>点击柱形查看新闻</small></h3><Chart :option="lengths" @pick="emit('filter','length',$event)"/></section>
     <section v-if="'Category' in rows[0]"><h3>新闻分类分布 <small>点击扇区查看新闻</small></h3><Chart :option="categoryChart" @pick="emit('filter','category',$event)"/></section>
     <section v-if="rows[0].Keywords"><h3>热门关键词 <small>按覆盖篇数 · 点击筛选</small></h3>
       <Chart v-if="terms.length" :option="cloud" @pick="emit('filter','word',$event)"/><p v-else>暂无关键词</p>
